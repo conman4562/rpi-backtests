@@ -1,78 +1,81 @@
-import { useState, useEffect } from 'react'
-import type { ChangeEvent } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { retrieveCourses } from '../../util/api'
 import type { CourseResult } from '../../util/api'
 import { clearSearchCache, readSearchCache, writeSearchCache } from '../../util/searchCache'
-import { useDebounce } from 'use-debounce'
+import { useDebouncedCallback } from 'use-debounce'
 
 export function SearchPage() {
   const navigate = useNavigate()
-  const initial = readSearchCache()
+  const [initial] = useState(readSearchCache)
+  const initialQuery = initial.query.trim()
+  const resumeSearch = Boolean(initialQuery && initial.fetchedQuery !== initialQuery)
   const [query, setQuery] = useState(initial.query)
   const [courses, setCourses] = useState<CourseResult[] | null>(initial.courses)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(resumeSearch)
   const [error, setError] = useState(initial.error)
-  const [debouncedQuery] = useDebounce(query, 1000)
+  const activeRequest = useRef<AbortController | null>(null)
+  const search = useDebouncedCallback(async (searchQuery: string, signal: AbortSignal) => {
+    try {
+      const results = await retrieveCourses(searchQuery, signal)
+      if (signal.aborted) return
+      const sortedResults = results.sort((a, b) => a.code.localeCompare(b.code))
+      setCourses(sortedResults)
+      writeSearchCache({ fetchedQuery: searchQuery, courses: sortedResults, error: '' })
+    } catch {
+      if (signal.aborted) return
+      const message = 'Could not search courses. Please try again.'
+      setCourses(null)
+      setError(message)
+      writeSearchCache({ fetchedQuery: searchQuery, courses: null, error: message })
+    } finally {
+      if (!signal.aborted) setBusy(false)
+    }
+  }, 1000)
 
   useEffect(() => {
-    let cancelled = false
-    const searchQuery = debouncedQuery.trim()
-    if (!searchQuery) return
+    if (resumeSearch) {
+      const request = new AbortController()
+      activeRequest.current = request
+      search(initialQuery, request.signal)
+    }
+    return () => {
+      search.cancel()
+      activeRequest.current?.abort()
+    }
+  }, [initialQuery, resumeSearch, search])
 
-    const cached = readSearchCache()
-    if (cached.fetchedQuery === searchQuery && (cached.courses !== null || cached.error)) {
+  function queueSearch(value: string) {
+    activeRequest.current?.abort()
+    search.cancel()
+    setError('')
+    const searchQuery = value.trim()
+    if (!searchQuery) {
       setBusy(false)
+      setCourses(null)
+      clearSearchCache()
       return
     }
 
-    async function fetchCourses() {
-      try {
-        const results = await retrieveCourses(searchQuery)
-        if (cancelled) return
-        const sortedResults = results.sort((a, b) => a.code.localeCompare(b.code))
-        setCourses(sortedResults)
-        setError('')
-        writeSearchCache({
-          fetchedQuery: searchQuery,
-          courses: sortedResults,
-          error: '',
-        })
-      } catch {
-        if (cancelled) return
-        const message = 'Could not search courses. Please try again.'
-        setError(message)
-        writeSearchCache({
-          fetchedQuery: searchQuery,
-          courses: null,
-          error: message,
-        })
-      } finally {
-        if (!cancelled) setBusy(false)
-      }
-    }
-
-    fetchCourses()
-
-    return () => {
-      cancelled = true
-    }
-  }, [debouncedQuery])
+    const request = new AbortController()
+    activeRequest.current = request
+    setBusy(true)
+    writeSearchCache({ query: value, fetchedQuery: '', courses: null, error: '' })
+    search(searchQuery, request.signal)
+  }
 
   function handleQueryChange(event: ChangeEvent<HTMLInputElement>) {
     const value = event.target.value
     if (value === query) return
     setQuery(value)
-    if (!value.trim()) {
-      setBusy(false)
-      setError('')
-      setCourses(null)
-      clearSearchCache()
-      return
-    }
-    setBusy(true)
-    setError('')
-    writeSearchCache({ query: value, fetchedQuery: '', courses: null, error: '' })
+    queueSearch(value)
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (error) queueSearch(query)
+    search.flush()
   }
 
   function navigateToBacktests(selectedCourse: CourseResult) {
@@ -85,7 +88,7 @@ export function SearchPage() {
   return (
     <main>
       <h1>RPI Backtests</h1>
-      <form>
+      <form onSubmit={handleSubmit}>
         <label htmlFor="course-search">Course code or name</label>{' '}
         <input
           id="course-search"

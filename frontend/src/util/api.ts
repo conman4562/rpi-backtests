@@ -12,8 +12,8 @@ export type BacktestResult = {
   year: number | null
 }
 
-async function request<T>(path: string): Promise<T> {
-  const response = await fetch(`/api${path}`)
+async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`/api${path}`, { signal })
   if (!response.ok) throw new Error(`Request failed (${response.status})`)
   return response.json()
 }
@@ -32,7 +32,7 @@ export function retrievePreviewUrl(testId: string) {
   return request<{ url: string }>(`/backtests/files/preview?${params}`)
 }
 
-export function retrieveCourses(query: string) {
+export function retrieveCourses(query: string, signal?: AbortSignal) {
   const params = new URLSearchParams({ query })
-  return request<CourseResult[]>(`/courses?${params}`)
+  return request<CourseResult[]>(`/courses?${params}`, signal)
 }
