@@ -1,8 +1,8 @@
 import { useRef } from 'react'
-import Header from '../components/Header'
-import { DiscordIcon, XIcon } from '../components/Icons'
-import logo from '../assets/rpi-backtests-logo.png'
-import { useBouncingBodies } from '../hooks/useBouncingBodies'
+import Header from '../../components/Header'
+import { DiscordIcon, XIcon } from '../../components/Icons'
+import logo from '../../assets/rpi-backtests-logo.png'
+import { useBouncingBodies } from '../../hooks/useBouncingBodies'
 import './HomePage.css'
 
 // TODO: replace with real LinkedIn URLs

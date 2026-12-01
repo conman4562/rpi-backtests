@@ -11,6 +11,7 @@ export default defineConfig({
       '/api': {
         target: process.env.API_PROXY_TARGET || 'http://backend:8080',
         changeOrigin: true,
+        rewrite: path => path.replace(/^\/api/, ''),
       },
     },
   },

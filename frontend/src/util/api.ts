@@ -1,32 +1,33 @@
-const request = async (
-  url: string,
-  method: string,
-  body?: any,
-  headers?: Record<string, string>,
-  errorMessage?: string
-) => {
-  try {
-    const response = await fetch(url, { method, body, headers });
-    if (!response.ok) {
-      throw new Error(errorMessage);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Error occured:', error);
-    throw error;
-  }
+export type CourseResult = {
+  code: string
+  name: string
 }
 
-
-export const retrieveBacktests = async (courseCode: string) => {
-  return request(`/courses/${courseCode}/backtests`, 'GET', undefined, undefined, 'Failed to fetch backtests');
+export type BacktestResult = {
+  id: string
+  testType: string | null
+  state: string
+  professor: string | null
+  semester: string | null
+  year: number | null
 }
 
-export const retrieveDownloadUrl = async (testId: string) => {
-  return request(`/backtests/files?testId=${testId}`, 'GET', undefined, undefined, 'Failed to fetch download url');
+async function request<T>(path: string): Promise<T> {
+  const response = await fetch(`/api${path}`)
+  if (!response.ok) throw new Error(`Request failed (${response.status})`)
+  return response.json()
 }
 
-export const retrieveCourses = async (query: string) => {
-  return request(`/courses?query=${query}`, 'GET', undefined, undefined, 'Failed to fetch courses');
+export function retrieveBacktests(courseCode: string) {
+  return request<BacktestResult[]>(`/courses/${encodeURIComponent(courseCode)}/backtests`)
+}
+
+export function retrieveDownloadUrl(testId: string) {
+  const params = new URLSearchParams({ testId })
+  return request<{ url: string }>(`/backtests/files?${params}`)
+}
+
+export function retrieveCourses(query: string) {
+  const params = new URLSearchParams({ query })
+  return request<CourseResult[]>(`/courses?${params}`)
 }

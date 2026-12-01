@@ -1,4 +1,5 @@
 package edu.rpi.backtests.models;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public class Course {
    public String getCode() { return code; }
    public String getName() { return name; }
    public OffsetDateTime getCreatedAt() { return createdAt; }
+   @JsonIgnore
    public List<BackTest> getTests() { return tests; }
 
 }
