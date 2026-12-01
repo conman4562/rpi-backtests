@@ -1,14 +1,9 @@
 .site-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 24px;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border, #ddd);
 }
 
 .brand {
@@ -18,8 +13,8 @@
 
 /* White tile keeps the black pixel-art text readable in dark mode */
 .brand-logo {
-  width: 52px;
-  height: 52px;
+  width: 36px;
+  height: 36px;
   padding: 2px;
   background: #fff;
   border: 1px solid var(--border);
@@ -30,5 +25,5 @@
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
 }

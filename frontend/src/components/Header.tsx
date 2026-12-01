@@ -1,16 +1,19 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import logo from '../assets/rpi-backtests-logo.png'
 import './Header.css'
 
-// Shared top bar. The right side is passed in so logged-in pages can
-// swap the Login button for Upload / AI Practice / Public archive / avatar.
 function Header({ children }: { children?: ReactNode }) {
   return (
     <header className="site-header">
-      <a href="#" className="brand">
+      <Link to="/" className="brand">
         <img src={logo} alt="RPI Backtests" className="brand-logo" />
-      </a>
-      <nav className="header-actions">{children}</nav>
+      </Link>
+      <nav className="header-actions" aria-label="Project links">
+        <a href="https://github.com/conman4562/rpi-backtests">GitHub</a>
+        <a href="https://discord.gg/DpxvnX3nY2">Discord</a>
+        {children}
+      </nav>
     </header>
   )
 }

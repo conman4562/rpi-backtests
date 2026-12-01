@@ -75,7 +75,7 @@ export function BacktestsPage() {
 
   const heading =
     courseName && courseName !== courseCode
-      ? `Backtests for ${courseCode} — ${courseName}`
+      ? `Backtests for ${courseCode}: ${courseName}`
       : `Backtests for ${courseCode || 'unknown course'}`
 
   return (
@@ -98,7 +98,7 @@ export function BacktestsPage() {
                 test.state,
                 test.professor,
                 [test.semester, test.year].filter(Boolean).join(' '),
-              ].filter(Boolean).join(' · ')}{' '}
+              ].filter(Boolean).join(', ')}{' '}
               <button onClick={() => previewPdf(test.id)} disabled={busy}>
                 Preview PDF
               </button>{' '}

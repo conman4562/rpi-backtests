@@ -32,7 +32,7 @@ export function SearchPage() {
     } finally {
       if (!signal.aborted) setBusy(false)
     }
-  }, 1000)
+  }, 400)
 
   useEffect(() => {
     if (resumeSearch) {
@@ -114,7 +114,7 @@ export function SearchPage() {
                 <li key={item.code}>
                   <button onClick={() => navigateToBacktests(item)} disabled={busy}>
                     {item.code}
-                    {item.name !== item.code && ` — ${item.name}`}
+                    {item.name !== item.code && `: ${item.name}`}
                   </button>
                 </li>
               ))}
