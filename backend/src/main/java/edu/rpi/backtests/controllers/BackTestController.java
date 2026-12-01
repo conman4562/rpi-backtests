@@ -41,9 +41,14 @@ public class BackTestController {
     return ResponseEntity.ok(responseObjects);
   }
   
-  @GetMapping("/backtests/files")
+  @GetMapping("/backtests/files/download")
   public ResponseEntity<Map<String, String>> getFileDownload(@RequestParam UUID testId) {
-    return ResponseEntity.ok(Map.of("url", backTestService.getDownloadUrl(testId)));
+    return ResponseEntity.ok(Map.of("url", backTestService.getUrl(testId, "attachment")));
+  }
+
+  @GetMapping("/backtests/files/preview")
+  public ResponseEntity<Map<String, String>> getFilePreview(@RequestParam UUID testId) {
+    return ResponseEntity.ok(Map.of("url", backTestService.getUrl(testId, "inline")));
   }
 
   @PostMapping(value = "/backtests/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

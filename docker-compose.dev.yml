@@ -6,16 +6,16 @@ services:
     env_file:
       - ./backend/.env
     ports:
-      - {BACKEND_APP_PORT:-8080}:8080
+      - "${BACKEND_APP_PORT:-8080}:8080"
     init: true
     restart: on-failure:5
     stop_grace_period: 30s
     healthcheck:
-      test:
-      [
-        "CMD-SHELL",
-        "curl --fail --silent http://localhost:${BACKEND_APP_PORT:-8080}/actuator/health > /dev/null || exit 1"
-      ]
+      test: 
+        [
+          "CMD-SHELL",
+          "curl --fail --silent http://localhost:${BACKEND_APP_PORT:-8080}/actuator/health > /dev/null || exit 1"
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -49,7 +49,7 @@ services:
     env_file:
       - ./frontend/.env
     ports:
-      - {FRONTEND_APP_PORT:-5173}:5173
+      - "${FRONTEND_APP_PORT:-5173}:5173"
     restart: on-failure:5
     depends_on:
       backend:

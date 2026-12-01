@@ -106,11 +106,11 @@ public class CloudflareR2Client {
     }
   }
 
-  public String getDownloadUrl(String fileName) {
+  public String getDownloadUrl(String fileName, String disposition) {
     try {
       GetObjectRequest request = GetObjectRequest.builder()
           .bucket(bucketName)
-          .responseContentDisposition("attachment")
+          .responseContentDisposition(disposition)
           .key(fileName)
           .build();
 

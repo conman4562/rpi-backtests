@@ -41,7 +41,7 @@ public class BackTestService {
     return backTests.findByCourseCodeAndApprovedTrue(courseCode);
   }
 
-  public String getDownloadUrl(UUID testId) {
+  public String getUrl(UUID testId, String disposition) {
     BackTest test = backTests.findById(testId)
         .filter(backtest -> Boolean.TRUE.equals(backtest.getApproved()))
         .orElseThrow(() -> {
@@ -49,7 +49,7 @@ public class BackTestService {
           return new NoSuchElementException("No backtest with id: " + testId);
         });
 
-    String downloadUrl = r2.getDownloadUrl((test.getFileKey()));
+    String downloadUrl = r2.getDownloadUrl((test.getFileKey()), disposition);
     logger.info("Download URL for backtest with id: {}", testId);
     return downloadUrl;
   }

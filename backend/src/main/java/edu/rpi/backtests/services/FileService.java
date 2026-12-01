@@ -35,7 +35,7 @@ public class FileService {
   public FileObject convertS3ObjectToFileObject(S3Object s3Object) {
     String fileName = s3Object.key();
     String contentType = cloudflareR2Client.getContentType(fileName);
-    String downloadUrl = cloudflareR2Client.getDownloadUrl(fileName);
+    String downloadUrl = cloudflareR2Client.getDownloadUrl(fileName, "attachment");
     LocalDateTime uploadDate = s3Object.lastModified().atZone(ZoneId.systemDefault()).toLocalDateTime();
     return new FileObject(fileName, contentType, downloadUrl, uploadDate);
   }

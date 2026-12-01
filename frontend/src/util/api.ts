@@ -24,7 +24,12 @@ export function retrieveBacktests(courseCode: string) {
 
 export function retrieveDownloadUrl(testId: string) {
   const params = new URLSearchParams({ testId })
-  return request<{ url: string }>(`/backtests/files?${params}`)
+  return request<{ url: string }>(`/backtests/files/download?${params}`)
+}
+
+export function retrievePreviewUrl(testId: string) {
+  const params = new URLSearchParams({ testId })
+  return request<{ url: string }>(`/backtests/files/preview?${params}`)
 }
 
 export function retrieveCourses(query: string) {
