@@ -1,7 +1,7 @@
-import HomePage from './pages/Home/HomePage'
+import { SearchPage } from './pages/Search/SearchPage'
 
 function App() {
-  return <HomePage />
+  return <SearchPage />
 }
 
 export default App

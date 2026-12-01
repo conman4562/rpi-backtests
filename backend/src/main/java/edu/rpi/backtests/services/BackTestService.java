@@ -43,6 +43,7 @@ public class BackTestService {
 
   public String getDownloadUrl(UUID testId) {
     BackTest test = backTests.findById(testId)
+        .filter(backtest -> Boolean.TRUE.equals(backtest.getApproved()))
         .orElseThrow(() -> {
           logger.error("No backtest with id: {}", testId);
           return new NoSuchElementException("No backtest with id: " + testId);
