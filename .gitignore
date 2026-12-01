@@ -79,5 +79,6 @@ vite.config.ts.timestamp-*
 *.vscode
 docs/
 .vscode/
-backtests/
+/backtests/
 automation_scripts/uploaded.log
+automation_scripts/__pycache__/
