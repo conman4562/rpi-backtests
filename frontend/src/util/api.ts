@@ -1,6 +1,7 @@
 export type CourseResult = {
   code: string
   name: string
+  hasBacktests?: boolean
 }
 
 export type BacktestResult = {

@@ -1,0 +1,164 @@
+/* QuACS CourseCard and Sections styles adapted to the Backtests list. */
+.quacs-home .backtests-return {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--raw-link);
+}
+
+.quacs-home button.backtests-return {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.quacs-home button.backtests-return:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1199.98px) {
+  .quacs-home .backtests-return {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+.department-title {
+  margin: 0 0 0.875rem;
+  font-size: 1.625rem;
+}
+
+.quacs-home .course-page-link {
+  display: inline-block;
+  margin: 0.75rem;
+  color: var(--raw-link);
+}
+
+.quacs-home .course-card {
+  margin-bottom: 0.75rem;
+}
+
+.quacs-home .course-card .course-card-header {
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+  border-radius: var(--card-inner-radius);
+  transition: border-radius 0.5s;
+}
+
+.quacs-home .course-card-header:not(:disabled):hover {
+  background: var(--card-header-hover);
+}
+
+.quacs-home .course-card .course-card-header:disabled {
+  color: var(--navbar-unselected-text);
+  cursor: default;
+}
+
+.course-results + .course-results {
+  margin-top: 1.5rem;
+}
+
+.course-results h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.quacs-home .course-card .header_expanded {
+  border-radius: var(--card-inner-radius) var(--card-inner-radius) 0 0;
+}
+
+.course-title-line {
+  display: flex;
+}
+
+.course-title-line > span {
+  flex-grow: 2;
+}
+
+.course-title {
+  font-weight: 700;
+}
+
+.course-description {
+  display: block;
+}
+
+.course-card .open_close_icon {
+  display: inline-block;
+  width: 0.375em;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+  transition: 0.5s;
+}
+
+.course-card .opened_icon {
+  transform: rotate(90deg);
+}
+
+.course-card .section-grow {
+  transition: height 0.5s;
+  height: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--card-inner-radius) var(--card-inner-radius);
+}
+
+.course-card-header .course-code {
+  margin-left: 0.3rem;
+  font-family: monospace;
+  font-size: 1.5rem;
+}
+
+.quacs-home .course-card .card-body {
+  padding: 0;
+}
+
+.course-card .expanded {
+  max-height: 9999px;
+}
+
+.course-card .card-body > p {
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.backtests-table {
+  width: 100%;
+  color: var(--table-text);
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.backtests-table th,
+.backtests-table td {
+  padding: 0.75rem;
+  border: 1px solid var(--table-border);
+  vertical-align: top;
+}
+
+.backtests-table th {
+  border-bottom-width: 2px;
+}
+
+.backtests-table td {
+  overflow-wrap: anywhere;
+}
+
+.backtests-table tbody tr:hover {
+  background: var(--course-row-hover);
+}
+
+.backtest-actions button {
+  margin-block: 0.15rem;
+}
+
+@media (min-width: 576px) {
+  .backtest-actions {
+    width: 1%;
+    white-space: nowrap;
+  }
+}

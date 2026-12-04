@@ -1,114 +1,65 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
-import { retrieveBacktests, retrieveDownloadUrl, retrievePreviewUrl } from '../../util/api'
-import type { BacktestResult } from '../../util/api'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { CourseBacktests } from '../../components/quacs/CourseBacktests'
+import { CourseCard } from '../../components/quacs/CourseCard'
+import { QuacsLayout } from '../../components/quacs/QuacsLayout'
+import { useCourseDescriptions } from '../../components/quacs/useCourseDescriptions'
+import { retrieveCourses } from '../../util/api'
 
 type BacktestsLocationState = {
   name?: string
+  fromResults?: boolean
 }
 
 export function BacktestsPage() {
-  const { courseCode: courseCodeParam } = useParams()
+  const { courseCode } = useParams()
   const location = useLocation()
-  const courseCode = courseCodeParam ? decodeURIComponent(courseCodeParam) : ''
-  const courseName = (location.state as BacktestsLocationState | null)?.name
-
-  const [backtests, setBacktests] = useState<BacktestResult[] | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!courseCode) {
-      setError('Missing course code.')
-      setBacktests(null)
-      return
-    }
-
-    let cancelled = false
-    setBusy(true)
-    setError('')
-    setBacktests(null)
-
-    async function fetchBacktests() {
-      try {
-        const results = await retrieveBacktests(courseCode)
-        if (!cancelled) setBacktests(results)
-      } catch {
-        if (!cancelled) setError('Could not load backtests for this course. Please try again.')
-      } finally {
-        if (!cancelled) setBusy(false)
-      }
-    }
-
-    fetchBacktests()
-
-    return () => {
-      cancelled = true
-    }
-  }, [courseCode])
-
-  async function downloadPdf(testId: string) {
-    setBusy(true)
-    setError('')
-    try {
-      const { url } = await retrieveDownloadUrl(testId)
-      window.location.assign(url)
-    } catch {
-      setError('Could not download this PDF. Please try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function previewPdf(testId: string) {
-    setBusy(true)
-    setError('')
-    try {
-      const { url } = await retrievePreviewUrl(testId)
-      window.open(url, '_blank', 'noopener,noreferrer')
-    } catch {
-      setError('Could not preview this PDF. Please try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const heading =
-    courseName && courseName !== courseCode
-      ? `Backtests for ${courseCode}: ${courseName}`
-      : `Backtests for ${courseCode || 'unknown course'}`
+  const navigate = useNavigate()
+  const state = location.state as BacktestsLocationState | null
 
   return (
-    <main>
-      <p>
-        <Link to="/">Back</Link>
-      </p>
-      <h1>{heading}</h1>
-
-      {busy && <p role="status">Loading…</p>}
-      {error && <p role="alert">{error}</p>}
-
-      {backtests?.length === 0 && <p>No approved backtests for this course yet.</p>}
-      {backtests && backtests.length > 0 && (
-        <ul>
-          {backtests.map((test) => (
-            <li key={test.id}>
-              {[
-                test.testType ?? 'Unknown exam type',
-                test.state,
-                test.professor,
-                [test.semester, test.year].filter(Boolean).join(' '),
-              ].filter(Boolean).join(', ')}{' '}
-              <button onClick={() => previewPdf(test.id)} disabled={busy}>
-                Preview PDF
-              </button>{' '}
-              <button onClick={() => downloadPdf(test.id)} disabled={busy}>
-                Download PDF
-              </button>
-            </li>
-          ))}
-        </ul>
+    <QuacsLayout>
+      {state?.fromResults ? (
+        <button type="button" className="backtests-return" onClick={() => navigate(-1)}>Back to results</button>
+      ) : (
+        <Link to="/" className="backtests-return">Back to departments</Link>
       )}
-    </main>
+      {courseCode ? (
+        <CourseDetails key={courseCode} courseCode={courseCode} nameFromSearch={state?.name} />
+      ) : (
+        <p role="alert">Missing course code.</p>
+      )}
+    </QuacsLayout>
+  )
+}
+
+function CourseDetails({ courseCode, nameFromSearch }: { courseCode: string; nameFromSearch?: string }) {
+  const [nameFromLookup, setNameFromLookup] = useState<string>()
+  const courseName = nameFromSearch || nameFromLookup
+  const descriptions = useCourseDescriptions()
+
+  useEffect(() => {
+    if (nameFromSearch) return
+
+    const lookup = new AbortController()
+    retrieveCourses(courseCode, lookup.signal)
+      .then((courses) => {
+        if (!lookup.signal.aborted) {
+          setNameFromLookup(courses.find((course) => course.code === courseCode)?.name)
+        }
+      })
+      .catch(() => {
+        // The course code still identifies the card if its title is unavailable.
+      })
+    return () => lookup.abort()
+  }, [courseCode, nameFromSearch])
+
+  return (
+    <>
+      <h1 className="sr-only">{courseName && courseName !== courseCode ? courseCode + ': ' + courseName : courseCode}</h1>
+      <CourseCard code={courseCode} name={courseName} description={descriptions[courseCode]} startExpanded>
+        <CourseBacktests courseCode={courseCode} />
+      </CourseCard>
+    </>
   )
 }

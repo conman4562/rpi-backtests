@@ -41,7 +41,7 @@ public class BackTestController {
     return ResponseEntity.ok(responseObjects);
   }
   
-  @GetMapping("/backtests/files/download")
+  @GetMapping({"/backtests/files/download", "/backtests/files"})
   public ResponseEntity<Map<String, String>> getFileDownload(@RequestParam UUID testId) {
     return ResponseEntity.ok(Map.of("url", backTestService.getUrl(testId, "attachment")));
   }
