@@ -1,5 +1,5 @@
 .env
 .vscode/
-/backtests/
+docs/
 automation_scripts/uploaded.log
 automation_scripts/__pycache__/
