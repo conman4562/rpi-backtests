@@ -51,6 +51,18 @@ services:
     depends_on:
       - backend
 
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
   frontend:
     build:
       context: ./frontend
@@ -83,3 +95,6 @@ services:
           path: ./frontend/package-lock.json
         - action: rebuild
           path: ./frontend/Dockerfile.dev
+
+volumes:
+  grafana-data:
