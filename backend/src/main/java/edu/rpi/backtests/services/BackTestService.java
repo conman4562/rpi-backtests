@@ -12,6 +12,7 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 
 import edu.rpi.backtests.dto.BacktestRequestObject;
+import edu.rpi.backtests.metrics.BackTestMetrics;
 import edu.rpi.backtests.models.BackTest;
 import edu.rpi.backtests.models.Course;
 import edu.rpi.backtests.models.Semester;
@@ -25,12 +26,15 @@ public class BackTestService {
   private final BackTestRepository backTests;
   private final CourseRepository courses;
   private final CloudflareR2Client r2;
+  private final BackTestMetrics metrics;
   private final Logger logger = LoggerFactory.getLogger(BackTestService.class);
   
-  public BackTestService(BackTestRepository backTests, CourseRepository courses, CloudflareR2Client r2) {
+  public BackTestService(BackTestRepository backTests, CourseRepository courses, CloudflareR2Client r2,
+      BackTestMetrics metrics) {
     this.backTests = backTests;
     this.courses = courses;
     this.r2 = r2;
+    this.metrics = metrics;
   }
 
   public List<BackTest> getTestsForCourse(UUID courseId) {
@@ -69,10 +73,10 @@ public class BackTestService {
         testMetadata.uploader(),
         testMetadata.anonymous(),
         testMetadata.testType());
-    r2.putObject(file.getOriginalFilename(), test.getFileKey(), file.getContentType(), file.getBytes());
-    logger.info("Uploaded file to R2 with key: {}", test.getFileKey());
+    putInR2(file, test);
     BackTest savedTest = backTests.save(test);
     logger.info("Saved new backtest: {}", savedTest.getId());
+    metrics.studentUploaded();
     return savedTest;
   }
 
@@ -96,11 +100,19 @@ public class BackTestService {
     BackTest test = new BackTest(course, parsed.semester(), parsed.professor(), parsed.state(),
         parsed.year(), uploader, anonymous, parsed.testType());
 
-    r2.putObject(file.getOriginalFilename(), test.getFileKey(), file.getContentType(), file.getBytes());
-    logger.info("Uploaded file to R2 with key: {}", test.getFileKey());
+    putInR2(file, test);
     BackTest savedTest = backTests.save(test);
     logger.info("Saved new backtest: {}", savedTest.getId());
+    metrics.adminUploaded();
     return savedTest;
+  }
+
+  // Shared by both uploads; the timer records how long R2 takes, failures included
+  private void putInR2(MultipartFile file, BackTest test) throws IOException {
+    byte[] data = file.getBytes();
+    metrics.timeR2Upload(
+        () -> r2.putObject(file.getOriginalFilename(), test.getFileKey(), file.getContentType(), data));
+    logger.info("Uploaded file to R2 with key: {}", test.getFileKey());
   }
 
   private record ParsedFileName(String courseCode, String professor, Integer year, Semester semester,

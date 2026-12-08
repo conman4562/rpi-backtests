@@ -68,6 +68,25 @@ Useful Prometheus queries:
 - `rate(http_server_requests_seconds_count[1m])`: requests per second, per endpoint
 - `http_server_requests_seconds_count{status=~"5.."}`: server errors, per endpoint
 
+### App metrics
+
+On top of the built-in metrics, the backend records its own, defined in `backend/src/main/java/edu/rpi/backtests/metrics/BackTestMetrics.java`:
+
+| Metric | Type | What it measures |
+| --- | --- | --- |
+| `backtests_uploads_total{source="student"\|"admin"}` | Counter | Backtests saved after a successful upload
+| `backtests_reviews_total{decision="approved"\|"rejected"}` | Counter | Admin review decisions
+| `backtests_pending` | Gauge | Uploads waiting for review right now (read from the database on each scrape)
+| `backtests_r2_upload_seconds_count` / `_sum` / `_max` | Timer | How long putting a file into R2 takes, failed attempts included
+
+Counters reset to 0 when the backend restarts, so query them through `increase()` or `rate()`, which handle the reset:
+- `sum(increase(backtests_uploads_total[1d]))`: uploads in the last day
+- `increase(backtests_reviews_total{decision="rejected"}[7d])`: rejections in the last week
+- `backtests_pending`: size of the review queue
+- `rate(backtests_r2_upload_seconds_sum[5m]) / rate(backtests_r2_upload_seconds_count[5m])`: average R2 upload time
+
+To add a metric, add it to `BackTestMetrics` and call it from the service where the event happens, after the work has succeeded.
+
 Config files:
 - `prometheus/prometheus.yml`: what Prometheus scrapes and how often
 - `grafana/provisioning/datasources/prometheus.yml`: connects Grafana to Prometheus
