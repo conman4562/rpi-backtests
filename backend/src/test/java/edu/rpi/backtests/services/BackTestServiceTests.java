@@ -15,6 +15,9 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockMultipartFile;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
+import edu.rpi.backtests.metrics.BackTestMetrics;
 import edu.rpi.backtests.models.BackTest;
 import edu.rpi.backtests.models.Course;
 import edu.rpi.backtests.models.Semester;
@@ -27,7 +30,10 @@ class BackTestServiceTests {
   private final BackTestRepository backTests = mock(BackTestRepository.class);
   private final CourseRepository courses = mock(CourseRepository.class);
   private final CloudflareR2Client r2 = mock(CloudflareR2Client.class);
-  private final BackTestService service = new BackTestService(backTests, courses, r2);
+  // In-memory registry, so tests can read the metrics the service records
+  private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+  private final BackTestService service = new BackTestService(backTests, courses, r2,
+      new BackTestMetrics(registry, backTests));
 
   @BeforeEach
   void setUp() {
@@ -97,5 +103,21 @@ class BackTestServiceTests {
   void rejectsUnresolvedOrMalformedFilenamesBeforeAnyStorage(String filename) {
     assertThrows(IllegalArgumentException.class, () -> upload(filename));
     verifyNoInteractions(courses, backTests, r2);
+  }
+
+  @Test
+  void countsAdminUploadAndTimesR2() throws Exception {
+    upload("MATH-4800_William-D-Henshaw_202009_EXAM-1_SOLUTION_5d109c65.pdf");
+    assertEquals(1, registry.get("backtests.uploads").tag("source", "admin").counter().count());
+    assertEquals(0, registry.get("backtests.uploads").tag("source", "student").counter().count());
+    assertEquals(1, registry.get("backtests.r2.upload").timer().count());
+  }
+
+  // A file name the parser rejects never reaches R2 or the database, so nothing is counted
+  @Test
+  void doesNotCountRejectedFileNames() {
+    assertThrows(IllegalArgumentException.class, () -> upload("not-a-backtest.pdf"));
+    assertEquals(0, registry.get("backtests.uploads").tag("source", "admin").counter().count());
+    assertEquals(0, registry.get("backtests.r2.upload").timer().count());
   }
 }

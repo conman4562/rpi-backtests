@@ -32,6 +32,8 @@ The project is early in development. Our initial page prototypes are in `initial
 | | Maven | Manage Java dependencies, build backend
 | | PostgreSQL | Database of searchable courses and backtest metadata
 | | Cloudflare R2 | PDF storage
+| Monitoring | Prometheus | Collect and store backend metrics over time
+| | Grafana | Dashboards and graphs for the metrics in Prometheus
 | Code checks | ESLint | Check code style, check react mistakes
 | | Typescript | Checks types
 
@@ -43,6 +45,54 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+## Monitoring
+
+The backend exposes metrics (request counts and response times per endpoint, JVM memory, database connection pool) at `/actuator/prometheus`. Prometheus collects them every 15 seconds and Grafana graphs them.
+
+| Service | URL | Notes |
+| --- | --- | --- |
+| Backend metrics | http://localhost:8080/actuator/prometheus | Raw metrics in Prometheus text format
+| Prometheus | http://localhost:9090 | **Status → Target health** should show the backend as UP
+| Grafana | http://localhost:3000 | Log in with `admin` / `admin`, or `GRAFANA_ADMIN_PASSWORD` if set
+
+Start the backend with monitoring:
+```
+docker compose -f docker-compose.dev.yml up --build backend prometheus grafana
+```
+
+Grafana is set up with Prometheus as its data source on startup (`grafana/provisioning/`). For a ready-made dashboard, go to **Dashboards → New → Import** and enter ID `4701` (JVM Micrometer). Dashboards are kept in the `grafana-data` Docker volume, so they survive restarts.
+
+Useful Prometheus queries:
+- `up`: whether Prometheus can reach the backend (1 = yes)
+- `rate(http_server_requests_seconds_count[1m])`: requests per second, per endpoint
+- `http_server_requests_seconds_count{status=~"5.."}`: server errors, per endpoint
+
+### App metrics
+
+On top of the built-in metrics, the backend records its own, defined in `backend/src/main/java/edu/rpi/backtests/metrics/BackTestMetrics.java`:
+
+| Metric | Type | What it measures |
+| --- | --- | --- |
+| `backtests_uploads_total{source="student"\|"admin"}` | Counter | Backtests saved after a successful upload
+| `backtests_reviews_total{decision="approved"\|"rejected"}` | Counter | Admin review decisions
+| `backtests_pending` | Gauge | Uploads waiting for review right now (read from the database on each scrape)
+| `backtests_r2_upload_seconds_count` / `_sum` / `_max` | Timer | How long putting a file into R2 takes, failed attempts included
+
+Counters reset to 0 when the backend restarts, so query them through `increase()` or `rate()`, which handle the reset:
+- `sum(increase(backtests_uploads_total[1d]))`: uploads in the last day
+- `increase(backtests_reviews_total{decision="rejected"}[7d])`: rejections in the last week
+- `backtests_pending`: size of the review queue
+- `rate(backtests_r2_upload_seconds_sum[5m]) / rate(backtests_r2_upload_seconds_count[5m])`: average R2 upload time
+
+To add a metric, add it to `BackTestMetrics` and call it from the service where the event happens, after the work has succeeded.
+
+Config files:
+- `prometheus/prometheus.yml`: what Prometheus scrapes and how often
+- `grafana/provisioning/datasources/prometheus.yml`: connects Grafana to Prometheus
+- `backend/src/main/resources/application.properties`: `management.endpoints.web.exposure.include` controls which `/actuator` endpoints are public
+
+Don't expose `/actuator/prometheus` or Grafana's default password in production.
 
 ## Contributing
 

@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: rpi-backtests-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      # "backend" is the service name in docker-compose; 8080 is the port inside its container
+      - targets: ["backend:8080"]
