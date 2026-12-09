@@ -260,6 +260,10 @@
 
 
 .quacs-home {
+  --warning-font-size: 1.7rem;
+  --warning-border-style: solid;
+  --warning-border-width: 1px;
+  --warning-color: #f11;
   --card-header-text: #000;
   --raw-link: #007bff;
   --background: #fff;
@@ -374,6 +378,28 @@
 
 .quacs-home .navbar-light .navbar-nav .nav-link:focus {
   color: var(--navbar-text-focus);
+}
+
+.quacs-home .unofficial-warning-row {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.quacs-home .unofficial-schedule-warning {
+  text-align: center;
+  padding-top: 0.5rem;
+  margin-left: 1rem;
+  margin-right: 1rem;
+  padding-bottom: 1rem;
+  font-size: var(--warning-font-size);
+  border-style: var(--warning-border-style);
+  border-width: var(--warning-border-width);
+  color: var(--warning-color);
+}
+
+.quacs-home .unofficial-schedule-warning a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .quacs-home .footer {

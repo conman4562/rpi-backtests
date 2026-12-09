@@ -1,7 +1,7 @@
 QuACS layout and theme excerpts
 https://github.com/quacs/quacs/tree/a198156a046e15d55a0eb4f37619a4d7e1301fea/site/src
-App.vue, views/Home.vue, components/CourseCard.vue, and components/sections/Sections.vue
-adapted to React and the RPI Backtests API.
+App.vue, views/Home.vue, components/CourseCard.vue, components/sections/Sections.vue,
+and components/UnofficialScheduleWarning.vue adapted to React and the RPI Backtests API.
 
 MIT License
 
