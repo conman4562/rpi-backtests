@@ -23,6 +23,18 @@ http://127.0.0.1:8080/backtests.
 
 Usage:
   python script.py [backtests_dir] [--url URL] [--uploader NAME] [--dry-run] [--no-resume]
+
+Common runs (from the repo root, with the backend running):
+  python automation_scripts/script.py --dry-run
+      Counts what would be uploaded and lists held files; sends nothing and leaves uploaded.log alone.
+  python automation_scripts/script.py --url http://127.0.0.1:8080/admin/backtests/files
+      The real upload. Safe to stop with Ctrl+C and run again: finished files are skipped.
+  python automation_scripts/script.py --no-resume
+      Uploads everything again, ignoring uploaded.log. This creates duplicate rows for files that
+      were already uploaded, so only use it after the old rows have been deleted.
+
+Exit status: 0 when every attempted upload succeeded, 1 when any failed or the backend could not be
+reached. Held files don't count as failures.
 """
 
 import argparse
@@ -61,6 +73,12 @@ def read_env_var(name, env_file=ENV_FILE):
 
 
 def resolve_backtests_dir(arg):
+    """Returns the folder of course subfolders to upload from.
+
+    Uses the command-line argument if given, otherwise BACKTESTS_DIR. A relative path is taken from
+    the repo root (not the current directory), so BACKTESTS_DIR=backtests means <repo>/backtests
+    wherever the script is run from. Exits with a message if neither is set.
+    """
     value = arg if arg is not None else read_env_var("BACKTESTS_DIR")
     if value is None:
         raise SystemExit(f"No backtests folder: pass one as an argument or set BACKTESTS_DIR in {ENV_FILE}")
@@ -147,6 +165,11 @@ def upload(pdf, url, fields):
 
 
 def main():
+    """Finds the PDFs, sorts out which still need uploading, then uploads them one at a time.
+
+    Steps: read the options, locate the backtests folder, skip files already in uploaded.log, hold
+    back files whose names won't parse, print a summary, and (unless --dry-run) upload the rest.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("backtests_dir", nargs="?", help="defaults to BACKTESTS_DIR from the environment or backend/.env")
     ap.add_argument("--url", default=read_env_var("BACKTESTS_API_URL") or DEFAULT_URL)
@@ -162,6 +185,7 @@ def main():
     # Split the PDFs into: already uploaded (skipped), held for review (bad names), and to upload
     pdfs = sorted(backtests_dir.glob("*/*.pdf"))
     done = set() if args.no_resume else read_uploaded()
+    # Files are keyed as "COURSE/filename.pdf", the same form written to uploaded.log below
     pending = [pdf for pdf in pdfs if f"{pdf.parent.name}/{pdf.name}" not in done]
     todo, held = [], []
     for pdf in pending:
@@ -180,6 +204,8 @@ def main():
 
     # Upload one file at a time. Each success is written to uploaded.log immediately (and flushed),
     # so stopping partway loses nothing; a failure isn't logged, so the next run retries it.
+    # Sent with every file as form fields. The uploader name is stored on each backtest row;
+    # anonymous=false means that name is shown rather than hidden.
     fields = {"uploader": args.uploader, "anonymous": "false"}
     failed = []
     with LOG_FILE.open("a", encoding="utf-8", newline="\n") as log:
@@ -188,6 +214,7 @@ def main():
             try:
                 error = upload(pdf, args.url, fields)
             except urllib.error.URLError as err:
+                # The backend itself is unreachable, so every remaining upload would fail too: stop now
                 sys.exit(f"\ncan't reach {args.url} ({err.reason}); is the backend running? "
                          f"{i - 1 - len(failed)} uploaded this run, re-run to resume")
             if error:
