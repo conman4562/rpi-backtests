@@ -37,3 +37,10 @@ export function retrieveCourses(query: string, signal?: AbortSignal) {
   const params = new URLSearchParams({ query })
   return request<CourseResult[]>(`/courses?${params}`, signal)
 }
+<<<<<<< Updated upstream
+=======
+
+export function retrieveDepartmentsWithBacktests(signal: AbortSignal) {
+  return request<string[]>('/courses?availability=departments', signal)
+}
+>>>>>>> Stashed changes

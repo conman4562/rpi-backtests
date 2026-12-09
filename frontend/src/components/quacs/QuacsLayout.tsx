@@ -1,7 +1,15 @@
+<<<<<<< Updated upstream
 import { useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigationType } from 'react-router-dom'
 import logo from '../../assets/rpi-backtests-logo.png'
+=======
+import { useEffect, useLayoutEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Link, useLocation, useNavigationType } from 'react-router-dom'
+import logo from '../../assets/rpi-backtests-logo.png'
+import { retrieveDepartmentsWithBacktests } from '../../util/api'
+>>>>>>> Stashed changes
 import schools from './schools.json'
 import './QuacsLayout.css'
 
@@ -14,6 +22,10 @@ type QuacsLayoutProps = {
 // QuACS App.vue and Home.vue markup adapted to React and the Backtests search.
 export function QuacsLayout({ search, showDepartments, children }: QuacsLayoutProps) {
   const [navOpen, setNavOpen] = useState(false)
+<<<<<<< Updated upstream
+=======
+  const [availableDepartments, setAvailableDepartments] = useState<Set<string> | null>(null)
+>>>>>>> Stashed changes
   const { key } = useLocation()
   const navigationType = useNavigationType()
 
@@ -21,6 +33,23 @@ export function QuacsLayout({ search, showDepartments, children }: QuacsLayoutPr
     if (navigationType === 'PUSH') window.scrollTo(0, 0)
   }, [key, navigationType])
 
+<<<<<<< Updated upstream
+=======
+  useEffect(() => {
+    if (!showDepartments) return
+
+    const request = new AbortController()
+    retrieveDepartmentsWithBacktests(request.signal)
+      .then((codes) => {
+        if (!request.signal.aborted) setAvailableDepartments(new Set(codes))
+      })
+      .catch(() => {
+        // Unavailable data does not mean the department has no backtests.
+      })
+    return () => request.abort()
+  }, [showDepartments])
+
+>>>>>>> Stashed changes
   return (
     <div className="quacs-home">
       <div className="quacs-wrapper">
@@ -71,6 +100,7 @@ export function QuacsLayout({ search, showDepartments, children }: QuacsLayoutPr
                     <section className="card" key={school.name}>
                       <div className="card-header" role="heading" aria-level={2}>{school.name}</div>
                       <div className="card-body">
+<<<<<<< Updated upstream
                         {school.depts.map((department) => (
                           <div key={department.code}>
                             <Link
@@ -83,6 +113,26 @@ export function QuacsLayout({ search, showDepartments, children }: QuacsLayoutPr
                             </Link>
                           </div>
                         ))}
+=======
+                        {school.depts.map((department) => {
+                          const unavailable = availableDepartments?.has(department.code) === false
+                          return (
+                            <div key={department.code}>
+                              <Link
+                                className="nav-link department-link"
+                                to={{ pathname: '/', search: `?department=${department.code}` }}
+                                state={{ fromDepartments: true }}
+                              >
+                                <span className={unavailable ? 'department-code unavailable' : 'department-code'}>
+                                  {department.code}
+                                </span>
+                                {' '}{department.name}
+                                {unavailable && <span className="sr-only"> (no approved backtests)</span>}
+                              </Link>
+                            </div>
+                          )
+                        })}
+>>>>>>> Stashed changes
                       </div>
                     </section>
                   ))}
