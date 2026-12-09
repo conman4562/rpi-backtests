@@ -542,13 +542,10 @@
   font-size: 1.7rem;
 }
 
-<<<<<<< Updated upstream
-=======
 .quacs-home .department-code.unavailable {
   opacity: 0.55;
 }
 
->>>>>>> Stashed changes
 /* Homepage shell around the upstream layout. */
 :root:has(.quacs-home) {
   color-scheme: light dark;
