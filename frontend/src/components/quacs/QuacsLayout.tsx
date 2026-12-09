@@ -79,16 +79,18 @@ export function QuacsLayout({ search, showDepartments, children }: QuacsLayoutPr
             </ul>
           </div>
         </nav>
-{/*         
+        {/* Notice below the navbar, ported from QuACS UnofficialScheduleWarning.vue and its
+            placement in App.vue (quacs/quacs@a198156); the text and mailto link are Backtests'. */}
         <div className="row unofficial-warning-row" style={{ paddingTop: '1rem' }}>
           <div className="col-lg-1" />
           <div className="col-lg">
             <div className="unofficial-schedule-warning">
-              Professors, please email <a href="mailto:kostic@rpi.edu">kostic@rpi.edu</a> with any copyright or takedown requests.
+              Professors, please email <a href="mailto:kostic@rpi.edu">kostic@rpi.edu</a> with any copyright or
+              takedown requests.
             </div>
           </div>
           <div className="col-lg-1" />
-        </div> */}
+        </div>
         <main className="container-fluid quacs-content">
           <div className="row">
             <div className="col-lg-1" />
