@@ -2,6 +2,7 @@ package edu.rpi.backtests.controllers;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +28,11 @@ public class CourseController {
   @GetMapping("/courses")
   public ResponseEntity<List<Course>> getCourses(@RequestParam String query) {
     return ResponseEntity.ok(courseService.getCourses(query));
+  }
+
+  @GetMapping(value = "/courses", params = "availability=departments")
+  public Set<String> getDepartmentsWithBacktests() {
+    return courseService.getDepartmentsWithBacktests();
   }
 
   @PostMapping("/courses")

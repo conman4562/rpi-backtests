@@ -14,4 +14,13 @@ public interface BackTestRepository extends JpaRepository<BackTest, UUID> {
   Optional<BackTest> findByFileKey(String fileKey);
   List<BackTest> findByApprovedFalse();
   List<BackTest> findByCourseCodeAndApprovedTrue(String code);
+<<<<<<< Updated upstream
+=======
+
+  @Query("select distinct b.course.id from BackTest b where b.approved = true and b.course.id in :courseIds")
+  Set<UUID> findCourseIdsWithApprovedBacktests(@Param("courseIds") List<UUID> courseIds);
+
+  @Query("select distinct b.course.code from BackTest b where b.approved = true")
+  List<String> findCourseCodesWithApprovedBacktests();
+>>>>>>> Stashed changes
 }

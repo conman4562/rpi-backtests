@@ -1,6 +1,12 @@
 package edu.rpi.backtests.services;
 
 import java.util.List;
+<<<<<<< Updated upstream
+=======
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+>>>>>>> Stashed changes
 
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
@@ -19,6 +25,13 @@ public class CourseService {
 
   public List<Course> getCourses(String query) {
     return courses.findByCodeContainingIgnoreCaseOrNameContainingIgnoreCase(query, query);
+  }
+
+  public Set<String> getDepartmentsWithBacktests() {
+    return backTests.findCourseCodesWithApprovedBacktests().stream()
+        .filter(code -> code.indexOf('-') > 0)
+        .map(code -> code.split("-", 2)[0])
+        .collect(Collectors.toSet());
   }
 
   public Course uploadCourse(String code, String name) {
