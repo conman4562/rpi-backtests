@@ -42,7 +42,7 @@ export function QuacsLayout({ search, showDepartments, children }: QuacsLayoutPr
       <div className="quacs-wrapper">
         <nav className="navbar navbar-expand-xl navbar-light bg-light" aria-label="Site navigation">
           <Link className="navbar-brand" to="/">
-            <img src={logo} alt="RPI Backtests Home" />
+            <img src={logo} alt="RPI Backtests Home"/>
           </Link>
           <button
             className="navbar-toggler"

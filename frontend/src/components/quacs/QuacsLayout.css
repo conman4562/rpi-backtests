@@ -579,13 +579,9 @@ body:has(.quacs-home) {
   margin-top: 1rem;
 }
 
-.quacs-home .navbar-brand {
-  width: 72.727px;
-}
-
 .quacs-home .navbar-brand img {
-  width: 27px;
-  height: 27px;
+  width: 32px;
+  height: 32px;
   background: white;
   border-radius: 4px;
 }

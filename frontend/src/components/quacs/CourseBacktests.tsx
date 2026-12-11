@@ -61,16 +61,16 @@ export function CourseBacktests({ courseCode }: { courseCode: string }) {
       {backtests?.length === 0 && <p>No approved backtests for this course yet.</p>}
       {backtests && backtests.length > 0 && (
         <table className="backtests-table">
-          <thead>
-            <tr>
-              <th scope="col">Backtests</th>
-              <th scope="col">PDF</th>
+          <thead className="">
+            <tr className="">
+              <th scope="col" className="">Backtests</th>
+              <th scope="col" className="">PDF</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="">
             {backtests.map((test) => (
-              <tr key={test.id}>
-                <td>
+              <tr key={test.id} className="">
+                <td className="">
                   {[
                     test.testType ?? 'Unknown exam type',
                     test.state,
@@ -79,12 +79,14 @@ export function CourseBacktests({ courseCode }: { courseCode: string }) {
                   ].filter(Boolean).join(', ')}
                 </td>
                 <td className="backtest-actions">
-                  <button onClick={() => previewPdf(test.id)} disabled={busy}>
-                    Preview PDF
-                  </button>{' '}
-                  <button onClick={() => downloadPdf(test.id)} disabled={busy}>
-                    Download PDF
-                  </button>
+                  <div className="d-flex flex-row gap-2">
+                    <button onClick={() => previewPdf(test.id)} disabled={busy} className="btn btn-secondary rounded px-2">
+                      Preview PDF
+                    </button>
+                    <button onClick={() => downloadPdf(test.id)} disabled={busy} className="btn btn-secondary rounded px-2">
+                      Download PDF
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
