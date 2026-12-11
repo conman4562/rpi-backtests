@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import edu.rpi.backtests.dto.CourseRequestObject;
+import edu.rpi.backtests.dto.CourseSearchResult;
 import edu.rpi.backtests.models.Course;
 import edu.rpi.backtests.services.CourseService;
 
@@ -25,7 +26,7 @@ public class CourseController {
   }
 
   @GetMapping("/courses")
-  public ResponseEntity<List<Course>> getCourses(@RequestParam String query) {
+  public ResponseEntity<List<CourseSearchResult>> getCourses(@RequestParam String query) {
     return ResponseEntity.ok(courseService.getCourses(query));
   }
 

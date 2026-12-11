@@ -1,0 +1,601 @@
+/* QuACS rules (App.vue, Home.vue, global.css, and themes) and Bootstrap 4.6.0 layout rules.
+   Scoped for RPI Backtests. See QUACS-NOTICES.txt for upstream versions and licenses. */
+
+.quacs-home a {
+  color: #007bff;
+  text-decoration: none;
+  background-color: transparent;
+}
+
+.quacs-home a:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+.quacs-home img {
+  vertical-align: middle;
+  border-style: none;
+}
+
+.quacs-home button {
+  border-radius: 0;
+}
+
+.quacs-home input,
+.quacs-home button {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.quacs-home button,
+.quacs-home input {
+  overflow: visible;
+}
+
+.quacs-home button {
+  text-transform: none;
+}
+
+.quacs-home .container-fluid {
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.quacs-home .row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -15px;
+  margin-left: -15px;
+}
+
+.quacs-home .col-lg-1, .quacs-home .col-lg {
+  position: relative;
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+@media (min-width: 992px) {
+  .quacs-home .col-lg {
+    flex-basis: 0;
+    flex-grow: 1;
+    max-width: 100%;
+  }
+  .quacs-home .col-lg-1 {
+    flex: 0 0 8.333333%;
+    max-width: 8.333333%;
+  }
+}
+
+.quacs-home .collapse:not(.show) {
+  display: none;
+}
+
+.quacs-home .input-group {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  width: 100%;
+}
+
+.quacs-home .nav-link {
+  display: block;
+  padding: 0.5rem 1rem;
+}
+
+.quacs-home .nav-link:hover, .quacs-home .nav-link:focus {
+  text-decoration: none;
+}
+
+.quacs-home .navbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+}
+
+.quacs-home .navbar-brand {
+  display: inline-block;
+  padding-top: 0.3125rem;
+  padding-bottom: 0.3125rem;
+  margin-right: 1rem;
+  font-size: 1.25rem;
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+.quacs-home .navbar-brand:hover, .quacs-home .navbar-brand:focus {
+  text-decoration: none;
+}
+
+.quacs-home .navbar-nav {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  padding-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.quacs-home .navbar-nav .nav-link {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.quacs-home .navbar-collapse {
+  flex-basis: 100%;
+  flex-grow: 1;
+  align-items: center;
+}
+
+.quacs-home .navbar-toggler {
+  padding: 0.25rem 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+}
+
+.quacs-home .navbar-toggler:hover, .quacs-home .navbar-toggler:focus {
+  text-decoration: none;
+}
+
+.quacs-home .navbar-toggler-icon {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: middle;
+  content: "";
+  background: 50% / 100% 100% no-repeat;
+}
+
+@media (min-width: 1200px) {
+  .quacs-home .navbar-expand-xl {
+    flex-flow: row nowrap;
+    justify-content: flex-start;
+  }
+  .quacs-home .navbar-expand-xl .navbar-nav {
+    flex-direction: row;
+  }
+  .quacs-home .navbar-expand-xl .navbar-nav .nav-link {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .quacs-home .navbar-expand-xl .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto;
+  }
+  .quacs-home .navbar-expand-xl .navbar-toggler {
+    display: none;
+  }
+}
+
+.quacs-home .navbar-light .navbar-brand {
+  color: rgba(0, 0, 0, 0.9);
+}
+
+.quacs-home .navbar-light .navbar-brand:hover, .quacs-home .navbar-light .navbar-brand:focus {
+  color: rgba(0, 0, 0, 0.9);
+}
+
+.quacs-home .navbar-light .navbar-toggler {
+  color: rgba(0, 0, 0, 0.5);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.quacs-home .navbar-light .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%280, 0, 0, 0.5%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.quacs-home .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  word-wrap: break-word;
+  background-color: #fff;
+  background-clip: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.125);
+  border-radius: 0.25rem;
+}
+
+.quacs-home .card-body {
+  flex: 1 1 auto;
+  min-height: 1px;
+  padding: 1.25rem;
+}
+
+.quacs-home .card-header {
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 0;
+  background-color: rgba(0, 0, 0, 0.03);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.quacs-home .card-header:first-child {
+  border-radius: calc(0.25rem - 1px) calc(0.25rem - 1px) 0 0;
+}
+
+.quacs-home .card-columns .card {
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 576px) {
+  .quacs-home .card-columns {
+    column-count: 3;
+    column-gap: 1.25rem;
+    orphans: 1;
+    widows: 1;
+  }
+  .quacs-home .card-columns .card {
+    display: inline-block;
+    width: 100%;
+  }
+}
+
+.quacs-home .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.quacs-home .ml-auto {
+  margin-left: auto !important;
+}
+
+
+.quacs-home {
+  --warning-font-size: 1.7rem;
+  --warning-border-style: solid;
+  --warning-border-width: 1px;
+  --warning-color: #f11;
+  --card-header-text: #000;
+  --raw-link: #007bff;
+  --background: #fff;
+  --global-text: #000;
+  --card-body-background: #fff;
+  --card-body-text: #000;
+  --card-header-background: #f7f7f7;
+  --card-border-color: #dfdfdf;
+  --footer-background: #d3d3d3;
+  --navbar-background: #f8f9fa;
+  --navbar-unselected-text: rgb(0 0 0 / 50%);
+  --navbar-unselected-text-hover: rgb(0 0 0 / 70%);
+  --navbar-text-focus: rgb(0 0 0 / 70%);
+  --department-link-hover: #d3d3d3;
+  --card-header-hover: #eaeaea;
+  --table-text: #212529;
+  --table-border: #dee2e6;
+  --course-row-hover: #f0f0f0;
+  --card-border-radius: 0.25rem;
+  --card-border-width: 1px;
+  --card-inner-radius: calc(var(--card-border-radius) - var(--card-border-width));
+  --card-shadow: none;
+  --card-background: #fff;
+  --card-backdrop-filter: none;
+  --navbar-backdrop-filter: none;
+  --font-body:
+    -apple-system,
+    "BlinkMacSystemFont",
+    "Segoe UI",
+    "Roboto",
+    "Helvetica Neue",
+    "Arial",
+    "Noto Sans",
+    "Liberation Sans",
+    sans-serif,
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Segoe UI Symbol",
+    "Noto Color Emoji";
+  --background-image: none;
+  --background-attachment: scroll;
+  --search-bar-background: #eee;
+  --search-bar-border: #eee;
+}
+
+@media (prefers-color-scheme: dark) {
+  .quacs-home {
+    --card-header-text: #fff;
+    --raw-link: #4ba2ff;
+    --background: #202225;
+    --global-text: #dcddde;
+    --card-body-background: #36393f;
+    --card-body-text: #fff;
+    --card-header-background: #2b2e33;
+    --footer-background: #5b5b5b;
+    --navbar-background: #36393f;
+    --navbar-unselected-text: rgb(255 255 255 / 50%);
+    --navbar-unselected-text-hover: rgb(255 255 255 / 70%);
+    --navbar-text-focus: rgb(255 255 255 / 70%);
+    --department-link-hover: #504f4f;
+    --card-header-hover: #3d474c;
+    --table-text: #dcddde;
+    --table-border: #3d474c;
+    --course-row-hover: #3d474c;
+  }
+}
+
+.quacs-home {
+  background: var(--background);
+  background-image: var(--background-image);
+  background-attachment: var(--background-attachment);
+  color: var(--global-text);
+  font-family: var(--font-body);
+}
+
+.quacs-home .card-body {
+  background: var(--card-body-background);
+  color: var(--card-body-text);
+  border-radius: 0 0 var(--card-inner-radius) var(--card-inner-radius);
+}
+
+.quacs-home .card-header {
+  background: var(--card-header-background);
+  color: var(--card-header-text);
+}
+
+.quacs-home .card {
+  background-color: var(--card-background);
+  border-color: var(--card-border-color);
+  border-width: var(--card-border-width);
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--card-backdrop-filter);
+}
+
+.quacs-home .card-header:first-child {
+  border-radius: var(--card-inner-radius) var(--card-inner-radius) 0 0;
+}
+
+.quacs-home .navbar.bg-light {
+  background: var(--navbar-background) !important;
+  backdrop-filter: var(--navbar-backdrop-filter);
+}
+
+.quacs-home .navbar-light .navbar-nav .nav-link {
+  color: var(--navbar-unselected-text);
+}
+
+.quacs-home .navbar-light .navbar-nav .nav-link:hover {
+  color: var(--navbar-unselected-text-hover);
+}
+
+.quacs-home .navbar-light .navbar-nav .nav-link:focus {
+  color: var(--navbar-text-focus);
+}
+
+.quacs-home .unofficial-warning-row {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.quacs-home .unofficial-schedule-warning {
+  text-align: center;
+  padding-top: 0.5rem;
+  margin-left: 1rem;
+  margin-right: 1rem;
+  padding-bottom: 1rem;
+  font-size: var(--warning-font-size);
+  border-style: var(--warning-border-style);
+  border-width: var(--warning-border-width);
+  color: var(--warning-color);
+}
+
+.quacs-home .unofficial-schedule-warning a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.quacs-home .footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  background: var(--footer-background);
+}
+
+.quacs-home .footer-links > * {
+  color: var(--global-text);
+  font-size: 2.4rem;
+  padding: 0rem 1rem;
+}
+
+.quacs-home .footer-links > a:hover {
+  color: DimGrey;
+}
+
+.quacs-home .footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.quacs-home .footer-copyright {
+  color: var(--global-text);
+  font-size: 1rem;
+  padding: 0rem 1rem;
+  text-align: center;
+}
+
+.quacs-home .nav-text {
+  font-size: 1.25rem;
+}
+
+.quacs-home #search-bar {
+  color-scheme: light;
+  width: 100%;
+  border: 1px solid var(--search-bar-border);
+  border-radius: 8px;
+  padding: 6px 6px 6px 42px;
+  box-sizing: border-box;
+  position: relative;
+  font-size: 16px;
+  line-height: 1.5;
+  background-color: var(--search-bar-background);
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTEiIGN5PSIxMSIgcj0iOCIvPjxwYXRoIGQ9Ik0yMSAyMWwtNC00Ii8+PC9zdmc+");
+  background-repeat: no-repeat;
+  background-position: 12px;
+}
+
+.quacs-home #search-bar:focus {
+  border-color: rgba(0, 0, 0, 0.12);
+  background-color: #fff;
+  outline: none;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.16);
+}
+
+.quacs-home .footer {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1199.98px) {
+  .quacs-home .navbar-search {
+    flex-basis: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .quacs-home #search-bar {
+    min-height: 44px;
+  }
+
+  .quacs-home .navbar-toggler {
+    min-height: 44px;
+  }
+
+  .quacs-home .navbar-collapse.show {
+    margin-top: 0.5rem;
+    padding-inline: 0.75rem;
+    border-top: 1px solid var(--card-border-color);
+  }
+}
+@media (min-width: 1200px) {
+  .quacs-home #nav-collapse {
+    min-width: 0;
+  }
+
+  .quacs-home .navbar-search {
+    flex: 1 1 300px;
+    min-width: 0;
+    max-width: 300px;
+    margin-right: 1rem;
+  }
+
+  .quacs-home #nav-collapse > .navbar-nav {
+    flex-shrink: 0;
+  }
+}
+
+.quacs-home .department-cards .card-header {
+  font-weight: bold;
+  font-size: 1.4rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.quacs-home .department-link {
+  padding: 0.25rem 1rem;
+  font-size: 1.2rem;
+  color: var(--card-body-text);
+}
+
+.quacs-home .department-link:hover {
+  color: var(--card-body-text);
+  background: var(--department-link-hover);
+}
+
+.quacs-home .department-cards {
+  column-count: 1;
+}
+@media (min-width: 1100px) {
+  .quacs-home .department-cards {
+    column-count: 2;
+  }
+}
+@media (min-width: 1400px) {
+  .quacs-home .department-cards {
+    column-count: 3;
+  }
+}
+
+.quacs-home .department-code {
+  font-family: monospace;
+  font-weight: bold;
+  font-size: 1.7rem;
+}
+
+.quacs-home .department-code.unavailable {
+  opacity: 0.55;
+}
+
+/* Homepage shell around the upstream layout. */
+:root:has(.quacs-home) {
+  color-scheme: light dark;
+}
+
+body:has(.quacs-home) {
+  margin: 0;
+}
+
+.quacs-home,
+.quacs-home *,
+.quacs-home *::before,
+.quacs-home *::after {
+  box-sizing: border-box;
+}
+
+.quacs-home {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.quacs-home .quacs-wrapper {
+  flex: 1 0 auto;
+}
+
+.quacs-home .quacs-content {
+  margin-top: 1rem;
+}
+
+.quacs-home .navbar-brand {
+  width: 72.727px;
+}
+
+.quacs-home .navbar-brand img {
+  width: 27px;
+  height: 27px;
+  background: white;
+  border-radius: 4px;
+}
+
+.quacs-home .quacs-credit {
+  color: var(--raw-link);
+}
+
+@media (prefers-color-scheme: dark) {
+  .quacs-home .navbar-toggler-icon {
+    filter: invert(100%);
+  }
+}

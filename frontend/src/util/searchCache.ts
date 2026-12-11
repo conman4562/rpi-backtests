@@ -15,15 +15,20 @@ const emptyCache = (): SearchCache => ({
 })
 
 let cache: SearchCache = emptyCache()
+let cacheKey: string | undefined
 
-export function readSearchCache(): SearchCache {
-  return cache
+export function readSearchCache(key: string): SearchCache {
+  return key === cacheKey ? cache : emptyCache()
 }
 
-export function writeSearchCache(next: Partial<SearchCache>): void {
-  cache = { ...cache, ...next }
+export function writeSearchCache(key: string, next: Partial<SearchCache>): void {
+  cache = { ...readSearchCache(key), ...next }
+  cacheKey = key
 }
 
-export function clearSearchCache(): void {
-  cache = emptyCache()
+export function clearSearchCache(key: string): void {
+  if (cacheKey === key) {
+    cache = emptyCache()
+    cacheKey = undefined
+  }
 }

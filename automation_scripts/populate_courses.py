@@ -14,6 +14,24 @@ COURSES_API_URL in backend/.env, defaulting to http://127.0.0.1:8080/courses.
 
 Usage:
   python populate_courses.py [--catalog FILE] [--url URL] [--workers N] [--dry-run]
+
+catalog.json is not in the repo; put a copy at automation_scripts/catalog.json or pass --catalog.
+Each entry looks like this (only "name" is used):
+  "CSCI-1100": {"subj": "CSCI", "crse": "1100", "name": "Computer Science I",
+                "description": "...", "source": "SIS"}
+
+Common runs (from the repo root, with the backend running):
+  python automation_scripts/populate_courses.py --dry-run
+      Checks the catalog and prints how many courses would be sent; sends nothing.
+  python automation_scripts/populate_courses.py
+      Creates the courses, printing progress every 250. If it stops early, run it again: courses
+      created the first time come back as "already existed".
+
+Order matters: run this before uploading backtests. A backtest upload creates a missing course with
+its code as the name; once that course exists, this script can't rename it (update_course_names.py
+generates SQL for that case).
+
+Exit status: 0 when no course failed, 1 when any failed or the backend could not be reached.
 """
 
 import argparse
@@ -25,7 +43,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+# This file lives in <repo>/automation_scripts, so the repo root is two levels up
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# Shared with the backend container; COURSES_API_URL can be set here
 ENV_FILE = REPO_ROOT / "backend" / ".env"
 DEFAULT_CATALOG = Path(__file__).resolve().parent / "catalog.json"
 # 127.0.0.1 rather than localhost: on Windows, localhost tries IPv6 first and Docker's IPv6 port forward hangs
@@ -57,7 +77,11 @@ def read_env_var(name, env_file=ENV_FILE):
 
 
 def load_courses(catalog_path):
-    """Returns (courses, problems): courses is a sorted list of (code, name); problems explains skipped entries."""
+    """Returns (courses, problems): courses is a sorted list of (code, name); problems explains skipped entries.
+
+    An entry is skipped, rather than sent, if the course table could not store it: an empty name,
+    or a code or name longer than its column. Sending those would only get an error back.
+    """
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     courses, problems = [], []
     for code, entry in sorted(catalog.items()):
@@ -97,6 +121,10 @@ def create_course(url, code, name):
 
 
 def main():
+    """Validates the catalog, prints a summary, then (unless --dry-run) creates the courses.
+
+    Only POST requests are sent, so existing courses are never changed or deleted.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     ap.add_argument("--url", default=read_env_var("COURSES_API_URL") or DEFAULT_URL)
@@ -134,6 +162,7 @@ def main():
             if status == FAILED:
                 failed.append((code, detail))
                 print(f"[{done}/{len(courses)}] FAILED {code}: {detail}")
+            # Successes are only summarized every 250 courses, so a full catalog run stays readable
             elif done % 250 == 0 or done == len(courses):
                 print(f"[{done}/{len(courses)}] {counts[CREATED]} created, {counts[EXISTS]} already existed")
 
